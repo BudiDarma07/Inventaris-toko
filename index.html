@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventaris Toko Sarana Yadnya</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        /* Custom Scrollbar for container */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+        .input-icon-wrapper {
+            position: relative;
+        }
+        .input-icon-wrapper i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            pointer-events: none;
+            transition: color 0.3s;
+        }
+        .input-icon-wrapper input:focus + i, 
+        .input-icon-wrapper select:focus + i {
+            color: #d97706;
+        }
+        .input-with-icon {
+            padding-left: 2.75rem !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen py-6 px-4 sm:py-10 flex items-start justify-center text-slate-800">
+
+    <div class="w-full max-w-3xl bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl overflow-hidden border border-slate-100 ring-1 ring-slate-900/5">
+        
+        <!-- Header -->
+        <div class="bg-gradient-to-br from-brand-600 via-brand-500 to-amber-500 p-8 text-white text-center relative overflow-hidden">
+            <div class="relative z-10 flex flex-col items-center">
+                <div class="bg-white/20 p-3 rounded-2xl backdrop-blur-md mb-4 shadow-inner">
+                    <i data-lucide="flower-2" class="w-10 h-10 text-brand-50"></i>
+                </div>
+                <h1 class="text-3xl font-bold tracking-tight mb-1">Toko Sarana Yadnya</h1>
+                <p class="text-brand-100 font-medium">Sistem Manajemen Inventaris Barang</p>
+            </div>
+            <!-- Dekorasi -->
+            <div class="absolute top-0 right-0 -mt-10 -mr-10 w-40 h-40 bg-white opacity-10 rounded-full blur-2xl"></div>
+            <div class="absolute bottom-0 left-0 -mb-10 -ml-10 w-32 h-32 bg-white opacity-10 rounded-full blur-2xl"></div>
+        </div>
+
+        <!-- Tab Navigation (Modern Pill Style) -->
+        <div class="px-6 pt-6 pb-2 bg-slate-50 border-b border-slate-100">
+            <div class="flex p-1.5 bg-slate-200/60 rounded-xl gap-1">
+                <button id="tabInput" class="flex-1 py-2.5 text-sm sm:text-base text-center font-bold text-brand-700 bg-white shadow-sm rounded-lg transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="file-plus-2" class="w-4 h-4"></i> Input Data Baru
+                </button>
+                <button id="tabList" class="flex-1 py-2.5 text-sm sm:text-base text-center font-semibold text-slate-500 hover:text-slate-700 rounded-lg transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="layout-grid" class="w-4 h-4"></i> Daftar Barang
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= INPUT SECTION ================= -->
+        <div id="inputSection" class="animate-fade-in">
+            <div class="p-6 sm:p-8">
+                <form id="inventoryForm" class="space-y-6">
+                    
+                    <!-- Nama Barang -->
+                    <div>
+                        <label for="namaBarang" class="block text-sm font-bold text-slate-700 mb-1.5">Nama Barang <span class="text-red-500">*</span></label>
+                        <div class="input-icon-wrapper flex flex-col-reverse">
+                            <input type="text" id="namaBarang" required placeholder="Contoh: Dupa Gaharu 1kg, Pejati..." 
+                                class="input-with-icon w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all placeholder:text-slate-400">
+                            <i data-lucide="package" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+
+                    <!-- Kategori -->
+                    <div>
+                        <label for="kategori" class="block text-sm font-bold text-slate-700 mb-1.5">Kategori Barang <span class="text-red-500">*</span></label>
+                        <div class="input-icon-wrapper flex flex-col-reverse">
+                            <select id="kategori" required class="input-with-icon w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all appearance-none cursor-pointer">
+                                <option value="" disabled selected>Pilih Kategori...</option>
+                                <option value="Banten & Sesajen">Banten & Sesajen</option>
+                                <option value="Dupa & Wewangian">Dupa & Wewangian</option>
+                                <option value="Alat Sembahyang">Alat Sembahyang (Bokor, Sangku)</option>
+                                <option value="Pakaian Adat">Pakaian Adat / Kamen</option>
+                                <option value="Bunga & Janur">Bunga & Janur</option>
+                                <option value="Lain-lain">Lain-lain</option>
+                            </select>
+                            <i data-lucide="tags" class="w-5 h-5"></i>
+                            <!-- Custom Select Arrow -->
+                            <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grid Harga & Stok -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div>
+                            <label for="harga" class="block text-sm font-bold text-slate-700 mb-1.5">Harga (Rp) <span class="text-red-500">*</span></label>
+                            <div class="input-icon-wrapper flex flex-col-reverse relative">
+                                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 font-semibold text-sm">Rp</span>
+                                <input type="number" id="harga" required placeholder="50000" min="0"
+                                    class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="stok" class="block text-sm font-bold text-slate-700 mb-1.5">Jumlah Stok <span class="text-red-500">*</span></label>
+                            <div class="input-icon-wrapper flex flex-col-reverse">
+                                <input type="number" id="stok" required placeholder="10" min="0"
+                                    class="input-with-icon w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all">
+                                <i data-lucide="boxes" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Upload Foto -->
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1.5">Foto Barang <span class="text-red-500">*</span></label>
+                        <div class="group relative flex justify-center px-6 py-8 border-2 border-slate-300 border-dashed rounded-2xl hover:bg-brand-50 hover:border-brand-400 transition-all cursor-pointer bg-slate-50" id="dropZone">
+                            
+                            <!-- Placeholder Upload -->
+                            <div class="space-y-2 text-center" id="uploadPlaceholder">
+                                <div class="w-14 h-14 mx-auto bg-white rounded-full shadow-sm flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                    <i data-lucide="cloud-upload" class="h-6 w-6 text-brand-500"></i>
+                                </div>
+                                <div class="flex text-sm text-slate-600 justify-center">
+                                    <label for="fotoBarang" class="relative cursor-pointer font-bold text-brand-600 hover:text-brand-700 focus-within:outline-none">
+                                        <span>Pilih Foto</span>
+                                        <input id="fotoBarang" name="fotoBarang" type="file" accept="image/*" class="sr-only" required>
+                                    </label>
+                                    <p class="pl-1">atau tarik ke sini</p>
+                                </div>
+                                <p class="text-xs text-slate-400 font-medium">Maksimal ukuran file 5MB</p>
+                            </div>
+                            
+                            <!-- Image Preview Area -->
+                            <div id="imagePreviewContainer" class="hidden w-full flex flex-col items-center relative z-10">
+                                <div class="relative rounded-xl overflow-hidden shadow-md ring-1 ring-slate-200 bg-white p-1">
+                                    <img id="imagePreview" src="" alt="Preview" class="max-h-48 rounded-lg object-contain">
+                                </div>
+                                <button type="button" id="btnRemoveImage" class="mt-4 px-4 py-1.5 bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700 rounded-full text-sm font-bold flex items-center gap-1 transition-colors">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i> Ganti Foto
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Status Message -->
+                    <div id="statusMessage" class="hidden p-4 rounded-xl text-sm font-bold text-center flex items-center justify-center gap-2"></div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="btnSubmit" class="w-full flex justify-center items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-brand-500/30 transition-all hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2">
+                        <i data-lucide="save" class="w-5 h-5"></i>
+                        <span>Simpan Data ke Database</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ================= LIST SECTION ================= -->
+        <div id="listSection" class="hidden animate-fade-in bg-slate-50/50 min-h-[500px]">
+            <div class="p-6 sm:p-8">
+                <!-- Toolbar List -->
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="database" class="w-5 h-5 text-brand-500"></i> Data Inventaris
+                        </h2>
+                        <p class="text-sm text-slate-500 mt-1">Daftar semua barang yang tersimpan</p>
+                    </div>
+                    <button id="btnRefresh" class="flex items-center justify-center w-10 h-10 text-brand-600 bg-white border border-brand-200 hover:bg-brand-50 hover:border-brand-300 rounded-xl shadow-sm transition-all focus:ring-2 focus:ring-brand-500 focus:outline-none" title="Segarkan Data">
+                        <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- State: Loading -->
+                <div id="loadingIndicator" class="hidden flex-col items-center justify-center py-16">
+                    <div class="p-4 bg-white rounded-full shadow-sm mb-4">
+                        <i data-lucide="loader-2" class="w-8 h-8 text-brand-500 animate-spin"></i>
+                    </div>
+                    <p class="text-slate-500 font-semibold animate-pulse">Menghubungkan ke Database...</p>
+                </div>
+
+                <!-- State: Error -->
+                <div id="errorMessage" class="hidden p-5 bg-red-50 border border-red-200 rounded-xl text-center mb-4">
+                    <i data-lucide="alert-circle" class="w-8 h-8 text-red-500 mx-auto mb-2"></i>
+                    <h3 class="font-bold text-red-800 mb-1">Gagal Mengambil Data</h3>
+                    <p class="text-sm text-red-600">Pastikan URL Web App Google Apps Script sudah benar dan memiliki fungsi <code>doGet()</code>.</p>
+                </div>
+
+                <!-- State: Empty -->
+                <div id="emptyState" class="hidden flex-col items-center justify-center py-16 text-center">
+                    <div class="w-24 h-24 bg-slate-100 rounded-full flex items-center justify-center mb-4">
+                        <i data-lucide="inbox" class="w-10 h-10 text-slate-400"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-700 text-lg">Belum Ada Barang</h3>
+                    <p class="text-slate-500 mt-1">Mulai tambahkan sarana yadnya melalui tab Input Data.</p>
+                </div>
+
+                <!-- Data Grid -->
+                <div id="dataGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <!-- Cards will be dynamically inserted here -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Script Logic -->
+    <script>
+        // Inisialisasi Icons
+        lucide.createIcons();
+
+        // --- KONFIGURASI PENTING ---
+        // GANTI STRING DI BAWAH INI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxy_8emQ7zDhwVk2A8PyeCukc3gIFG07ztxrdsU6mWTzEiWOhxzOQP5ddjboC8j68woPg/exec'; 
+
+        // DOM Elements - Tabs
+        const tabInput = document.getElementById('tabInput');
+        const tabList = document.getElementById('tabList');
+        const inputSection = document.getElementById('inputSection');
+        const listSection = document.getElementById('listSection');
+        
+        // DOM Elements - Form
+        const form = document.getElementById('inventoryForm');
+        const fotoInput = document.getElementById('fotoBarang');
+        const dropZone = document.getElementById('dropZone');
+        const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+        const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+        const imagePreview = document.getElementById('imagePreview');
+        const btnRemoveImage = document.getElementById('btnRemoveImage');
+        const btnSubmit = document.getElementById('btnSubmit');
+        const statusMessage = document.getElementById('statusMessage');
+
+        // DOM Elements - List
+        const btnRefresh = document.getElementById('btnRefresh');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const errorMessage = document.getElementById('errorMessage');
+        const emptyState = document.getElementById('emptyState');
+        const dataGrid = document.getElementById('dataGrid');
+
+        let base64String = '';
+
+        // --- LOGIKA TAB NAVIGATION ---
+        function switchTab(activeTab) {
+            if (activeTab === 'input') {
+                inputSection.classList.remove('hidden');
+                listSection.classList.add('hidden');
+                
+                // Styling active tab input
+                tabInput.className = "flex-1 py-2.5 text-sm sm:text-base text-center font-bold text-brand-700 bg-white shadow-sm rounded-lg transition-all flex items-center justify-center gap-2";
+                // Styling inactive tab list
+                tabList.className = "flex-1 py-2.5 text-sm sm:text-base text-center font-semibold text-slate-500 hover:text-slate-700 rounded-lg transition-all flex items-center justify-center gap-2";
+            } else {
+                inputSection.classList.add('hidden');
+                listSection.classList.remove('hidden');
+                
+                // Styling inactive tab input
+                tabInput.className = "flex-1 py-2.5 text-sm sm:text-base text-center font-semibold text-slate-500 hover:text-slate-700 rounded-lg transition-all flex items-center justify-center gap-2";
+                // Styling active tab list
+                tabList.className = "flex-1 py-2.5 text-sm sm:text-base text-center font-bold text-brand-700 bg-white shadow-sm rounded-lg transition-all flex items-center justify-center gap-2";
+                
+                loadData();
+            }
+        }
+
+        tabInput.addEventListener('click', () => switchTab('input'));
+        tabList.addEventListener('click', () => switchTab('list'));
+
+        // --- LOGIKA FETCH DATA LIST ---
+        btnRefresh.addEventListener('click', loadData);
+
+        function loadData() {
+            dataGrid.innerHTML = '';
+            
+            // Show Loading, Hide others
+            loadingIndicator.classList.remove('hidden');
+            loadingIndicator.classList.add('flex');
+            errorMessage.classList.add('hidden');
+            emptyState.classList.add('hidden');
+            emptyState.classList.remove('flex');
+            
+            // Spin Icon (Perbaikan: Lucide mengubah <i> menjadi <svg>)
+            const refreshIcon = btnRefresh.querySelector('svg') || btnRefresh.querySelector('i');
+            if (refreshIcon) refreshIcon.classList.add('animate-spin');
+
+            fetch(SCRIPT_URL)
+                .then(response => response.json())
+                .then(data => {
+                    loadingIndicator.classList.add('hidden');
+                    loadingIndicator.classList.remove('flex');
+                    if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+
+                    if (!data || data.length === 0) {
+                        emptyState.classList.remove('hidden');
+                        emptyState.classList.add('flex');
+                        return;
+                    }
+
+                    // Render Cards
+                    data.forEach(item => {
+                        const hargaFormatted = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(item.harga || 0);
+                        
+                        // Placeholder jika gagal muat gambar
+                        const svgPlaceholder = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='3' width='18' height='18' rx='2' ry='2'></rect><circle cx='8.5' cy='8.5' r='1.5'></circle><polyline points='21 15 16 10 5 21'></polyline></svg>";
+                        const imgUrl = item.fotoUrl ? item.fotoUrl : svgPlaceholder;
+
+                        const card = document.createElement('div');
+                        card.className = 'group bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:border-brand-200 transition-all flex gap-4';
+                        card.innerHTML = `
+                            <div class="w-24 h-24 flex-shrink-0 bg-slate-50 rounded-xl overflow-hidden flex items-center justify-center border border-slate-100 group-hover:ring-2 ring-brand-100 transition-all">
+                                <img src="${imgUrl}" alt="${item.nama}" class="w-full h-full object-cover" onerror="this.src='${svgPlaceholder}'">
+                            </div>
+                            <div class="flex-1 flex flex-col justify-between min-w-0">
+                                <div>
+                                    <h3 class="font-bold text-slate-800 text-base truncate" title="${item.nama}">${item.nama || 'Tanpa Nama'}</h3>
+                                    <div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 bg-slate-100 text-slate-600 text-[11px] font-bold rounded uppercase tracking-wide">
+                                        <i data-lucide="tag" class="w-3 h-3"></i> ${item.kategori || 'Lain-lain'}
+                                    </div>
+                                </div>
+                                <div class="mt-3 flex justify-between items-end">
+                                    <span class="text-brand-600 font-extrabold text-base">${hargaFormatted}</span>
+                                    <div class="flex items-center gap-1.5 bg-brand-50 text-brand-700 px-2.5 py-1 rounded-lg font-bold text-xs border border-brand-100">
+                                        <i data-lucide="package" class="w-3.5 h-3.5"></i> ${item.stok || 0}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        dataGrid.appendChild(card);
+                    });
+                    
+                    lucide.createIcons();
+                })
+                .catch(error => {
+                    console.error('Error fetching data:', error);
+                    loadingIndicator.classList.add('hidden');
+                    loadingIndicator.classList.remove('flex');
+                    if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+                    errorMessage.classList.remove('hidden');
+                });
+        }
+
+        // --- LOGIKA PREVIEW GAMBAR ---
+        fotoInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                // Validasi ukuran (contoh max 5MB)
+                if(file.size > 5 * 1024 * 1024) {
+                    showMessage('Ukuran file terlalu besar! Maksimal 5MB.', 'error');
+                    this.value = '';
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    base64String = e.target.result;
+                    imagePreview.src = base64String;
+                    uploadPlaceholder.classList.add('hidden');
+                    imagePreviewContainer.classList.remove('hidden');
+                    imagePreviewContainer.classList.add('flex');
+                    dropZone.classList.remove('border-dashed', 'px-6', 'py-8');
+                    dropZone.classList.add('p-2');
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        btnRemoveImage.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            fotoInput.value = '';
+            base64String = '';
+            imagePreview.src = '';
+            uploadPlaceholder.classList.remove('hidden');
+            imagePreviewContainer.classList.add('hidden');
+            imagePreviewContainer.classList.remove('flex');
+            dropZone.classList.add('border-dashed', 'px-6', 'py-8');
+            dropZone.classList.remove('p-2');
+        });
+
+        // Drag and Drop Area Trigger
+        dropZone.addEventListener('click', function(e) {
+            if(e.target !== btnRemoveImage && !btnRemoveImage.contains(e.target) && e.target !== fotoInput) {
+                fotoInput.click();
+            }
+        });
+
+        // --- LOGIKA SUBMIT FORM ---
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            if (!base64String) {
+                showMessage('Harap pilih foto barang terlebih dahulu!', 'error');
+                return;
+            }
+
+            // Tombol State Loading
+            const originalBtnHtml = btnSubmit.innerHTML;
+            btnSubmit.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> <span>Mengunggah Data...</span>`;
+            btnSubmit.disabled = true;
+            btnSubmit.classList.add('opacity-80', 'cursor-wait');
+            lucide.createIcons();
+
+            const file = fotoInput.files[0];
+            const data = {
+                namaBarang: document.getElementById('namaBarang').value,
+                kategori: document.getElementById('kategori').value,
+                harga: document.getElementById('harga').value,
+                stok: document.getElementById('stok').value,
+                fileName: file.name,
+                fileContent: base64String
+            };
+
+            const formData = new URLSearchParams();
+            for (const key in data) { formData.append(key, data[key]); }
+
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: formData
+            })
+            .then(() => {
+                showMessage('<i data-lucide="check-circle" class="w-5 h-5"></i> Berhasil! Data dan foto telah tersimpan.', 'success');
+                form.reset();
+                btnRemoveImage.click();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showMessage('<i data-lucide="x-circle" class="w-5 h-5"></i> Gagal menyimpan data. Cek koneksi & URL Apps Script.', 'error');
+            })
+            .finally(() => {
+                btnSubmit.innerHTML = originalBtnHtml;
+                btnSubmit.disabled = false;
+                btnSubmit.classList.remove('opacity-80', 'cursor-wait');
+                lucide.createIcons();
+            });
+        });
+
+        // --- FUNGSI PESAN (TOAST) ---
+        function showMessage(htmlContent, type) {
+            statusMessage.innerHTML = htmlContent;
+            statusMessage.className = "p-4 rounded-xl text-sm font-bold text-center flex items-center justify-center gap-2 mb-4 animate-fade-in";
+            
+            if (type === 'success') {
+                statusMessage.classList.add('bg-emerald-50', 'text-emerald-700', 'border', 'border-emerald-200');
+            } else {
+                statusMessage.classList.add('bg-red-50', 'text-red-700', 'border', 'border-red-200');
+            }
+
+            lucide.createIcons();
+            
+            // Auto hide
+            setTimeout(() => {
+                statusMessage.classList.add('hidden');
+            }, 6000);
+        }
+    </script>
+</body>
+</html>
