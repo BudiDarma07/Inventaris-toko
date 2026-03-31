@@ -355,8 +355,8 @@
                             // Mencari ID unik file di dalam URL
                             const matchId = item.fotoUrl.match(/file\/d\/([a-zA-Z0-9_-]+)/);
                             if (matchId && matchId[1]) {
-                                // Mengubah ke format Export/View langsung agar bisa dibaca tag <img>
-                                finalImgUrl = `https://drive.google.com/uc?export=view&id=${matchId[1]}`;
+                                // MENGGUNAKAN THUMBNAIL ENDPOINT: Bypass pemblokiran cookie pihak ketiga dari Drive
+                                finalImgUrl = `https://drive.google.com/thumbnail?id=${matchId[1]}&sz=w500`;
                             } else {
                                 finalImgUrl = item.fotoUrl;
                             }
@@ -377,8 +377,14 @@
                                 </div>
                                 <div class="mt-3 flex justify-between items-end">
                                     <span class="text-brand-600 font-extrabold text-base">${hargaFormatted}</span>
-                                    <div class="flex items-center gap-1.5 bg-brand-50 text-brand-700 px-2.5 py-1 rounded-lg font-bold text-xs border border-brand-100">
-                                        <i data-lucide="package" class="w-3.5 h-3.5"></i> ${item.stok || 0}
+                                    <div class="flex items-center gap-1">
+                                        <div class="flex items-center gap-1.5 bg-brand-50 text-brand-700 px-2.5 py-1 rounded-lg font-bold text-xs border border-brand-100">
+                                            <i data-lucide="package" class="w-3.5 h-3.5"></i> ${item.stok || 0}
+                                        </div>
+                                        <!-- TOMBOL EDIT STOK BARU -->
+                                        <button onclick="updateStock('${item.nama.replace(/'/g, "\\'")}', ${item.stok || 0})" class="p-1.5 ml-1 bg-slate-50 text-slate-500 hover:bg-brand-100 hover:text-brand-600 rounded-lg transition-colors border border-transparent hover:border-brand-200" title="Edit Stok">
+                                            <i data-lucide="edit-3" class="w-4 h-4"></i>
+                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -512,6 +518,56 @@
                 statusMessage.classList.add('hidden');
             }, 6000);
         }
+
+        // --- FUNGSI TOAST MELAYANG (GLOBAL) ---
+        function showGlobalToast(message, isError = false) {
+            let toast = document.getElementById('globalToast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'globalToast';
+                document.body.appendChild(toast);
+            }
+            
+            toast.className = `fixed bottom-6 right-6 px-5 py-3.5 rounded-xl text-sm font-bold text-white shadow-xl transition-all duration-300 z-50 transform flex items-center gap-2 ${isError ? 'bg-red-600' : 'bg-brand-600'}`;
+            toast.innerHTML = message;
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        // --- FUNGSI UPDATE STOK (BARU) ---
+        window.updateStock = function(namaBarang, stokLama) {
+            const stokBaru = prompt(`Masukkan jumlah stok baru untuk "${namaBarang}":`, stokLama);
+            
+            // Validasi Input (Hanya jalan jika user menekan OK dan mengisi angka valid)
+            if (stokBaru !== null && stokBaru !== "" && !isNaN(stokBaru)) {
+                
+                showGlobalToast('<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Memperbarui stok...');
+                
+                const formData = new URLSearchParams();
+                formData.append('action', 'updateStock'); // Penanda untuk Google Apps Script
+                formData.append('namaBarang', namaBarang);
+                formData.append('stokBaru', stokBaru);
+
+                fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: formData
+                })
+                .then(() => {
+                    showGlobalToast('<i data-lucide="check-circle" class="w-4 h-4"></i> Stok berhasil diperbarui!');
+                    // Memuat ulang data daftar barang secara otomatis setelah jeda singkat
+                    setTimeout(() => loadData(), 1000);
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showGlobalToast('<i data-lucide="x-circle" class="w-4 h-4"></i> Gagal memperbarui stok.', true);
+                });
+            }
+        };
     </script>
 </body>
 </html>
